@@ -1,0 +1,82 @@
+{
+  "description": "Canonical suite.env parsing vectors shared between agent-notes and agent-capability-broker. Keep byte-identical across both repos.",
+  "cases": [
+    {
+      "name": "basic_vault_and_non_vault",
+      "input": "VAULT_ADDR=https://vault.example.com\nAGENT_NOTES_PROJECT=homelab\n",
+      "expected_all": {
+        "VAULT_ADDR": "https://vault.example.com",
+        "AGENT_NOTES_PROJECT": "homelab"
+      },
+      "expected_vault_only": {
+        "VAULT_ADDR": "https://vault.example.com"
+      }
+    },
+    {
+      "name": "export_prefix_and_blanks",
+      "input": "\n# full-line comment\nexport VAULT_ADDR=https://vault.example.com\nexport REGISTA_DSN=postgresql://host/db\n",
+      "expected_all": {
+        "VAULT_ADDR": "https://vault.example.com",
+        "REGISTA_DSN": "postgresql://host/db"
+      },
+      "expected_vault_only": {
+        "VAULT_ADDR": "https://vault.example.com"
+      }
+    },
+    {
+      "name": "double_and_single_quotes",
+      "input": "VAULT_ROLE_ID=\"role-123\"\nVAULT_NAMESPACE='team-a'\n",
+      "expected_all": {
+        "VAULT_ROLE_ID": "role-123",
+        "VAULT_NAMESPACE": "team-a"
+      },
+      "expected_vault_only": {
+        "VAULT_ROLE_ID": "role-123",
+        "VAULT_NAMESPACE": "team-a"
+      }
+    },
+    {
+      "name": "unquoted_inline_comment_space_and_tab",
+      "input": "VAULT_ADDR=https://vault.example.com # production\nAGENT_NOTES_PROJECT=homelab\t# primary\n",
+      "expected_all": {
+        "VAULT_ADDR": "https://vault.example.com",
+        "AGENT_NOTES_PROJECT": "homelab"
+      },
+      "expected_vault_only": {
+        "VAULT_ADDR": "https://vault.example.com"
+      }
+    },
+    {
+      "name": "quoted_inline_comment_and_hash_inside_quotes",
+      "input": "VAULT_ADDR=\"https://vault.example.com\" # trailing comment\nVAULT_ROLE_ID=\"abc # not a comment\" # real comment\n",
+      "expected_all": {
+        "VAULT_ADDR": "https://vault.example.com",
+        "VAULT_ROLE_ID": "abc # not a comment"
+      },
+      "expected_vault_only": {
+        "VAULT_ADDR": "https://vault.example.com",
+        "VAULT_ROLE_ID": "abc # not a comment"
+      }
+    },
+    {
+      "name": "url_fragment_without_preceding_whitespace",
+      "input": "VAULT_ADDR=https://vault.example.com#frag\n",
+      "expected_all": {
+        "VAULT_ADDR": "https://vault.example.com#frag"
+      },
+      "expected_vault_only": {
+        "VAULT_ADDR": "https://vault.example.com#frag"
+      }
+    },
+    {
+      "name": "literal_dollar_braces_not_interpolated",
+      "input": "VAULT_ROLE_ID=${NOT_EXPANDED}\n",
+      "expected_all": {
+        "VAULT_ROLE_ID": "${NOT_EXPANDED}"
+      },
+      "expected_vault_only": {
+        "VAULT_ROLE_ID": "${NOT_EXPANDED}"
+      }
+    }
+  ]
+}
